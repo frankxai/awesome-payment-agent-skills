@@ -123,6 +123,7 @@ Spend authority is a security surface. These are the patterns that keep an agent
 - [PROTECTION-LAYERS.md](https://github.com/frankxai/agentic-ops-hub/blob/main/docs/PROTECTION-LAYERS.md) — defense-in-depth for humans, agents, and wealth: where mandate verification, spend caps, human-approval gates, and audit trails sit in the stack.
 - [RED-BLUE-CHARTER.md](https://github.com/frankxai/agentic-ops-hub/blob/main/docs/RED-BLUE-CHARTER.md) — what red team attacks on a payment path (mandate forgery, cap bypass, replayed settlement, prompt-injected spend) and what blue team must hold before anything touches real funds.
 - [starlight-evals](https://github.com/frankxai/starlight-evals) — whole-system eval harness with an Income & Payments Safety lane; the red/blue loop that gates a payment path before it goes live.
+- [Agent Commerce Guard](https://fxjim.github.io/agent-commerce-guard/developers/#test) — free offline Python and Node tests that count mock order attempts even when the reported decision is HOLD or STOP.
 - **Fail-closed discipline** — a payment control surface must reject on ambiguity. Never let an unverified mandate, an unknown merchant, or a missing audit write silently pass. (See the Payments MCP trust-boundary note in [MCP-STRATEGY.md](https://github.com/frankxai/agentic-ops-hub/blob/main/docs/MCP-STRATEGY.md).)
 
 ## Playbooks & Principles
