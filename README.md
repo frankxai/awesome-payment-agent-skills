@@ -60,7 +60,7 @@ The open standards for agent-initiated payments. These are specs to adopt, not s
 | **x402** | x402 Foundation (Coinbase + Cloudflare); members incl. Google, Visa, AWS, Circle, Anthropic, Vercel | **Settlement rail** — revives HTTP `402 Payment Required`; the agent signs a USDC stablecoin transaction onchain (Base / Solana). Account-less, zero protocol fee. | Apache 2.0 | [x402.org](https://www.x402.org/) · [foundation members](https://x402.org/members/) |
 | **ACP** (Agentic Commerce Protocol) | OpenAI + Stripe | **Checkout rail** — a Shared Payment Token lets an agent pay without seeing card credentials; OAuth 2.0 delegated auth. Powers ChatGPT Instant Checkout. Beta. | Apache 2.0 | [GitHub](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol) · [Stripe Docs](https://docs.stripe.com/agentic-commerce/acp) |
 | **Visa Intelligent Commerce** | Visa | Network-side agent enablement — tokenized credentials bound to a specific agent, user authentication, spend controls, and dispute signals. | Proprietary (network) | [developer.visa.com](https://developer.visa.com/capabilities/visa-intelligent-commerce) |
-| **Mastercard Agent Pay** | Mastercard | Network-side agent enablement — Agentic Tokens (scoped, de-tokenized by MDES so the card number never reaches the agent) + agent-aware identity/checkout. | Proprietary (network) | [mastercard.com](https://www.mastercard.com/global/en/news-and-trends/press/2025/april/mastercard-unveils-agent-pay-pioneering-agentic-payments-technology-to-power-commerce-in-the-age-of-ai.html) |
+| **Mastercard Agent Pay** | Mastercard | Network-side agent enablement — Agentic Tokens (scoped, de-tokenized by MDES so the card number never reaches the agent) + agent-aware identity/checkout. | Proprietary (network) | [developer.mastercard.com](https://developer.mastercard.com/mastercard-checkout-solutions/documentation/use-cases/agent-pay/) |
 
 > **How they compose:** AP2 (authorization) sits above x402 *or* ACP (settlement). AP2 + x402 already integrate. Visa and Mastercard plug their networks into the same shape via tokenized, agent-scoped credentials. Pick one authorization layer + one rail; never let an agent settle without a mandate.
 
@@ -92,22 +92,22 @@ Build agent-side and merchant-side payment flows.
 - [Stripe Agentic Commerce (ACP)](https://docs.stripe.com/agentic-commerce/acp) — merchant + agent SDK for Shared Payment Token checkout; the production path behind ChatGPT Instant Checkout.
 - [Coinbase AgentKit](https://github.com/coinbase/agentkit) — "every AI agent deserves a wallet": framework-agnostic toolkit to give an agent an onchain wallet for x402-style USDC settlement. [TypeScript](https://github.com/coinbase/agentkit/tree/main/typescript) · [Python](https://github.com/coinbase/agentkit/tree/main/python).
 - [x402 facilitators](https://docs.x402.org/dev-tools/facilitators) — the official operator directory for services that verify and settle x402 payments, including production-provider and self-hosted paths.
-- [AgentServices](https://agentservices.to) — 54 x402-paid data APIs for AI agents (crypto, forex, stocks, AI inference). 37 MCP tools. Agents pay per-call via USDC on Base. [GitHub](https://github.com/vbkotecha/aiservices-api)
+- [AgentServices](https://github.com/vbkotecha/aiservices-api) — 54 x402-paid data APIs for AI agents (crypto, forex, stocks, AI inference). 37 MCP tools. Agents pay per-call via USDC on Base. Hosted at `agentservices.to`, which returned 503 on 2026-12-29.
 - [AutoTasker Hub](https://autotasker.highkingflower.com) — x402-paid data API for AI agents (China trending, search, 24h digest, full export on Base USDC); 84 MCP tools, no account or API key. Real settlement proof at /.well-known/x402.json and /api/x402/proof.
 - [nano-invoice](https://github.com/dhyabi2/nano-invoice) — bind a Nano (XNO) payment to the order it pays for: one idempotent invoice per order key, a unique tagged amount, and a ledger-verified receipt any stranger can re-check from a public node. Non-custodial, stdlib-only Python, MIT.
 - [Visa Intelligent Commerce for Agents](https://developer.visa.com/use-cases/visa-intelligent-commerce-for-agents) — Visa's developer use-case docs for agent-scoped tokenized credentials.
-- [AffixIO](https://www.npmjs.com/package/affixio) — Agentic Pay Kit with x402BeforePay host-side action attestation before pay (signed yes/no on host, not person KYC), agenticPay, mcpToolGate, and KYA createAgentTrust. ([GitHub](https://github.com/AffixIO/SDK)) ([docs](https://www.affix-io.com/agent-trust/))
+- [AffixIO](https://github.com/AffixIO/SDK) — Agentic Pay Kit with x402BeforePay host-side action attestation before pay (signed yes/no on host, not person KYC), agenticPay, mcpToolGate, and KYA createAgentTrust. ([website](https://www.affix-io.com/))
 
 
 ## Safety & Audit Tooling
 
 Spend authority is a security surface. These are the patterns that keep an agent from being the weakest link.
 
-- [PROTECTION-LAYERS.md](https://github.com/frankxai/agentic-ops-hub/blob/main/docs/PROTECTION-LAYERS.md) — defense-in-depth for humans, agents, and wealth: where mandate verification, spend caps, human-approval gates, and audit trails sit in the stack.
-- [RED-BLUE-CHARTER.md](https://github.com/frankxai/agentic-ops-hub/blob/main/docs/RED-BLUE-CHARTER.md) — what red team attacks on a payment path (mandate forgery, cap bypass, replayed settlement, prompt-injected spend) and what blue team must hold before anything touches real funds.
+- **Defense in depth** — decide where mandate verification, spend caps, human-approval gates, and audit trails sit before an agent can reach a payment rail.
+- **Attack the payment path first** — test mandate forgery, cap bypass, replayed settlement, and prompt-injected spend before anything touches real funds.
 - [starlight-evals](https://github.com/frankxai/starlight-evals) — whole-system eval harness with an Income & Payments Safety lane; the red/blue loop that gates a payment path before it goes live.
 - [Agent Commerce Guard](https://fxjim.github.io/agent-commerce-guard/developers/#test) — free offline Python and Node tests that count mock order attempts even when the reported decision is HOLD or STOP.
-- **Fail-closed discipline** — a payment control surface must reject on ambiguity. Never let an unverified mandate, an unknown merchant, or a missing audit write silently pass. (See the Payments MCP trust-boundary note in [MCP-STRATEGY.md](https://github.com/frankxai/agentic-ops-hub/blob/main/docs/MCP-STRATEGY.md).)
+- **Fail-closed discipline** — a payment control surface must reject on ambiguity. Never let an unverified mandate, an unknown merchant, or a missing audit write silently pass.
 
 ## Playbooks & Principles
 
