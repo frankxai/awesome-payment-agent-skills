@@ -129,3 +129,5 @@ PRs welcome — add a protocol, server, library, SDK, or safety tool. Keep links
 ## License
 
 [![CC0](https://licensebuttons.net/p/zero/1.0/88x31.png)](LICENSE) — released under [CC0](LICENSE). No rights reserved.
+
+The character artwork in this README is not covered by the repository license. See the [artwork notice](assets/readme/NOTICE.md).
